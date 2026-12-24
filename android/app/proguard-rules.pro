@@ -1,0 +1,4 @@
+-keep class androidx.work.** { *; }
+-keep class androidx.startup.** { *; }
+-dontwarn androidx.work.**
+-dontwarn androidx.startup.**

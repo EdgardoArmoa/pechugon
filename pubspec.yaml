@@ -1,0 +1,68 @@
+name: pechugon
+description: "La App Oficial de Pechugon"
+publish_to: 'none'
+
+version: 1.0.7+7
+
+environment:
+  sdk: ^3.7.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  carousel_slider: ^5.0.0
+  http: ^1.7.0
+  provider: ^6.1.4
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.3
+  google_fonts: ^9.0.0  
+  url_launcher: ^6.3.1
+  image_picker: ^1.1.2
+  flutter_map: ^8.0.0
+  latlong2: ^0.9.1
+  shimmer: ^3.0.0  
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
+  onesignal_flutter: ^5.3.0  
+  html: ^0.15.0
+  intl: ^0.20.2  
+  material_ui: ^1.14.0
+  connectivity_plus: ^6.1.4
+  package_info_plus: ^8.3.0
+  font_awesome_flutter: ^11.0.0
+  
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_native_splash: ^2.4.5
+  flutter_launcher_icons: ^0.14.3
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/
+    - assets/logo.png
+    - assets/icono.png
+
+flutter_native_splash:
+  color: "#f5d829"
+  image: "assets/logo-light.png"
+
+  android_12:
+    image: "assets/logo-light.png"
+    color: "#f5d829"
+    icon_background_color: "#f5d829"
+
+    image_dark: "assets/logo-dark.png"
+    color_dark: "#33302F"
+    icon_background_color_dark: "#33302F"
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/icono.png"

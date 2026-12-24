@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "98570750594",
+    "project_id": "pechugon-ade64",
+    "storage_bucket": "pechugon-ade64.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:98570750594:android:6d90e52560eed4ba60029b",
+        "android_client_info": {
+          "package_name": "com.pechugon.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "98570750594-bifjk4e90p6ob43u4lnmsfqn7nvg4og8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pechugon.app",
+            "certificate_hash": "7d40a2b0bdfb8b7ffdd9dcb3ced69914e0ac7093"
+          }
+        },
+        {
+          "client_id": "98570750594-1h2qfj8oj44dd46r5ek4vtkfqhi8mljc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmMW6-bJe0Tb0-xRL8rbHEtFgTpFbyDlY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "98570750594-1h2qfj8oj44dd46r5ek4vtkfqhi8mljc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "98570750594-0u7bsb92hc827bdmf7pcnppffufvl6pt.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.pechugonApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
