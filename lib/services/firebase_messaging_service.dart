@@ -5,17 +5,13 @@ class FirebaseMessagingService {
 
   Future<void> initialize() async {
     // Solicitar permisos para notificaciones (iOS)
-    NotificationSettings settings = await _messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    NotificationSettings settings = await _messaging.requestPermission(alert: true, badge: true, sound: true);
 
     print('Permisos de notificaciones: ${settings.authorizationStatus}');
 
     // Escuchar mensajes en primer plano
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print('Mensaje en primer plano: ${message.notification?.title}');
+      // print('Mensaje en primer plano: ${message.notification?.title}');
     });
 
     // Aquí puedes manejar otros eventos como mensajes en segundo plano

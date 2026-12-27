@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pechugon/provider/auth_provider.dart';
-import 'package:pechugon/screens/address_screen.dart';
-import 'package:pechugon/screens/mapaScreen.dart';
+import 'package:pechugon/screens/mapa_screen.dart';
 import 'package:pechugon/utils/colors.dart';
 import 'package:provider/provider.dart';
 
@@ -47,6 +46,7 @@ class AddAddressScreenState extends State<AddAddressScreen> {
   final _calleController = TextEditingController();
   double? latitud;
   double? longitud;
+  bool _guardando = false;
 
   @override
   Widget build(BuildContext context) {
@@ -54,35 +54,11 @@ class AddAddressScreenState extends State<AddAddressScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.yellow,
-      appBar: AppBar(
-        backgroundColor: AppColors.yellow,
-        surfaceTintColor: Colors.transparent,
-        title: const Text("Agregar direcciones"),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back,
-          ), // Puedes usar otro icono si lo deseas
-          onPressed: () {
-            // Navegar a la pantalla deseada aquí
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const AddressScreen()),
-            );
-            // O si quieres volver a una pantalla específica en la pila (no la inmediata anterior):
-            // Navigator.pushNamedAndRemoveUntil(context, '/ruta_deseada', (route) => false);
-          },
-        ),
-      ),
+      appBar: AppBar(backgroundColor: AppColors.yellow, surfaceTintColor: Colors.transparent, title: const Text("Agregar direcciones")),
       body: SingleChildScrollView(
         child: Container(
           height: MediaQuery.of(context).size.height,
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(20),
-              topRight: Radius.circular(20),
-            ),
-            color: Colors.white,
-          ),
+          decoration: const BoxDecoration(borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)), color: Colors.white),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -94,14 +70,10 @@ class AddAddressScreenState extends State<AddAddressScreen> {
                   controller: _nombreUbicacionController,
                   decoration: InputDecoration(
                     labelText: 'Nombre de Ubicación',
-                    prefixIcon: const Icon(
-                      Icons.person_2_outlined,
-                    ), // Icono a la izquierda
+                    prefixIcon: const Icon(Icons.person_2_outlined), // Icono a la izquierda
                     border: OutlineInputBorder(
                       // Borde para un aspecto más definido
-                      borderRadius: BorderRadius.circular(
-                        10.0,
-                      ), // Bordes redondeados
+                      borderRadius: BorderRadius.circular(10.0), // Bordes redondeados
                     ),
                   ),
                 ),
@@ -111,9 +83,7 @@ class AddAddressScreenState extends State<AddAddressScreen> {
                   controller: _numeracionController,
                   decoration: InputDecoration(
                     labelText: 'Número de Casa o Dpto.',
-                    prefixIcon: const Icon(
-                      Icons.home_outlined,
-                    ), // Icono a la izquierda
+                    prefixIcon: const Icon(Icons.home_outlined), // Icono a la izquierda
                     border: OutlineInputBorder(
                       // Borde para un aspecto más definido
                       borderRadius: BorderRadius.circular(10.0),
@@ -134,13 +104,10 @@ class AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                     prefixIcon: const Icon(Icons.location_city), //
                   ),
-                  value: ciudadSeleccionada,
+                  initialValue: ciudadSeleccionada,
                   items:
                       ciudades.map((ciudad) {
-                        return DropdownMenuItem(
-                          value: ciudad,
-                          child: Text(ciudad),
-                        );
+                        return DropdownMenuItem(value: ciudad, child: Text(ciudad));
                       }).toList(),
                   onChanged: (value) {
                     setState(() {
@@ -155,14 +122,10 @@ class AddAddressScreenState extends State<AddAddressScreen> {
                   controller: _calleController,
                   decoration: InputDecoration(
                     labelText: 'Calle principal y numero ',
-                    prefixIcon: const Icon(
-                      Icons.room_outlined,
-                    ), // Icono a la izquierda
+                    prefixIcon: const Icon(Icons.room_outlined), // Icono a la izquierda
                     border: OutlineInputBorder(
                       // Borde para un aspecto más definido
-                      borderRadius: BorderRadius.circular(
-                        10.0,
-                      ), // Bordes redondeados
+                      borderRadius: BorderRadius.circular(10.0), // Bordes redondeados
                     ),
                   ),
                 ),
@@ -173,31 +136,17 @@ class AddAddressScreenState extends State<AddAddressScreen> {
                   children: [
                     Expanded(
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.gray,
-                        ),
+                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.gray),
                         onPressed: () {
-                          if (ciudadSeleccionada != null &&
-                              _calleController.text.isNotEmpty) {
-                            final direccion =
-                                '$ciudadSeleccionada, ${_calleController.text}';
+                          if (ciudadSeleccionada != null && _calleController.text.isNotEmpty) {
+                            final direccion = '$ciudadSeleccionada, ${_calleController.text}';
 
                             _mostrarMapa(context, direccion);
                           } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Por favor completa los campos'),
-                              ),
-                            );
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Por favor completa los campos')));
                           }
                         },
-                        child: const Padding(
-                          padding: EdgeInsets.all(10),
-                          child: Text(
-                            'Ubicar en Mapa',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
+                        child: const Padding(padding: EdgeInsets.all(10), child: Text('Ubicar en Mapa', style: TextStyle(color: Colors.white))),
                       ),
                     ),
                   ],
@@ -209,57 +158,41 @@ class AddAddressScreenState extends State<AddAddressScreen> {
                   children: [
                     Expanded(
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.red,
-                        ),
-                        onPressed: () async {
-                          if (_validarCampos()) {
-                            try {
-                              // Supongamos que el ID del usuario se almacena en AuthProvider
-                              final userId =
-                                  Provider.of<AuthProvider>(
-                                    context,
-                                    listen: false,
-                                  ).userId;
+                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.red),
+                        onPressed:
+                            _guardando
+                                ? null
+                                : () async {
+                                  if (_validarCampos()) {
+                                    final messenger = ScaffoldMessenger.of(context);
+                                    final navigator = Navigator.of(context);
+                                    setState(() => _guardando = true);
+                                    try {
+                                      // Supongamos que el ID del usuario se almacena en AuthProvider
+                                      final userId = Provider.of<AuthProvider>(context, listen: false).userId;
 
-                              // Enviar datos al servidor
-                              await PerfilService().crearUbicacion(token!, {
-                                'nombre_ubicacion':
-                                    _nombreUbicacionController.text,
-                                'calle_principal': _calleController.text,
-                                'numeracion': _numeracionController.text,
-                                'ciudad': ciudadSeleccionada,
-                                'latitud': latitud,
-                                'longitud': longitud,
-                                'user_id': userId,
-                              });
+                                      // Enviar datos al servidor
+                                      await PerfilService().crearUbicacion(token!, {
+                                        'nombre_ubicacion': _nombreUbicacionController.text,
+                                        'calle_principal': _calleController.text,
+                                        'numeracion': _numeracionController.text,
+                                        'ciudad': ciudadSeleccionada,
+                                        'latitud': latitud,
+                                        'longitud': longitud,
+                                        'user_id': userId,
+                                      });
 
-                              // Mostrar mensaje de éxito
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Ubicación guardada exitosamente',
-                                  ),
-                                ),
-                              );
-
-                              // Limpiar el formulario
-                              _limpiarFormulario();
-                              setState(() {}); // Refrescar la lista
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Error: $e')),
-                              );
-                            }
-                          }
-                        },
-                        child: const Padding(
-                          padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
-                          child: Text(
-                            'Guardar dirección',
-                            style: TextStyle(color: Colors.white, fontSize: 18),
-                          ),
-                        ),
+                                      messenger.showSnackBar(const SnackBar(content: Text('Ubicación guardada exitosamente')));
+                                      if (mounted) navigator.pop(); // Vuelve a la lista
+                                    } catch (e) {
+                                      debugPrint('Error al guardar la dirección: $e');
+                                      messenger.showSnackBar(const SnackBar(content: Text('No se pudo guardar la dirección.')));
+                                    } finally {
+                                      if (mounted) setState(() => _guardando = false);
+                                    }
+                                  }
+                                },
+                        child: const Padding(padding: EdgeInsets.fromLTRB(0, 10, 0, 10), child: Text('Guardar dirección', style: TextStyle(color: Colors.white, fontSize: 18))),
                       ),
                     ),
                   ],
@@ -279,23 +212,10 @@ class AddAddressScreenState extends State<AddAddressScreen> {
         _numeracionController.text.isEmpty ||
         latitud == null ||
         longitud == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Por favor completa todos los campos')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Por favor completa todos los campos')));
       return false;
     }
     return true;
-  }
-
-  void _limpiarFormulario() {
-    setState(() {
-      ciudadSeleccionada = null;
-      _calleController.clear();
-      _nombreUbicacionController.clear();
-      _numeracionController.clear();
-      latitud = null;
-      longitud = null;
-    });
   }
 
   void _mostrarMapa(BuildContext context, String direccion) {

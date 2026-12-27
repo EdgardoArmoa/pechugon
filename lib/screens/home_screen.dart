@@ -14,9 +14,9 @@ import 'package:pechugon/widgets/app_bar.dart';
 import 'package:pechugon/widgets/app_drawer.dart';
 import 'package:pechugon/widgets/brand_box.dart';
 import 'package:pechugon/widgets/category_slider.dart';
-import 'package:pechugon/widgets/featured_productCard.dart';
+import 'package:pechugon/widgets/featured_product_card.dart';
 import 'package:pechugon/widgets/floating_action_button.dart';
-import 'package:pechugon/widgets/last_productCard.dart';
+import 'package:pechugon/widgets/last_product_card.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart' show SharedPreferences;
 

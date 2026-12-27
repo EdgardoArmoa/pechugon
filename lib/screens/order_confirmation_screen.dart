@@ -6,6 +6,7 @@ import 'package:pechugon/screens/home_screen.dart';
 import 'package:pechugon/services/cart_provider.dart';
 import 'package:pechugon/services/perfil_service.dart';
 import 'package:pechugon/services/woocommerce_service.dart';
+import 'package:pechugon/utils/colors.dart';
 import 'package:pechugon/widgets/select_metod_pay.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -26,15 +27,10 @@ class OrderConfirmationScreen extends StatefulWidget {
   final List cartItems;
   final double totalAmount;
 
-  const OrderConfirmationScreen({
-    super.key,
-    required this.cartItems,
-    required this.totalAmount,
-  });
+  const OrderConfirmationScreen({super.key, required this.cartItems, required this.totalAmount});
 
   @override
-  State<OrderConfirmationScreen> createState() =>
-      _OrderConfirmationScreenState();
+  State<OrderConfirmationScreen> createState() => _OrderConfirmationScreenState();
 }
 
 class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
@@ -109,29 +105,17 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
   bool tieneUbicacionesGuardadas = true; // Cambia según
   bool isLoading = true; // Estado inicial que indica cargando
 
-  void sendOrder(
-    BuildContext globalContext,
-    List<Map<String, dynamic>> cartItems,
-    Map<String, String> customerDetails,
-  ) async {
+  void sendOrder(BuildContext globalContext, List<Map<String, dynamic>> cartItems, Map<String, String> customerDetails) async {
     customerDetails['city_id'] = selectedCityId ?? '';
     try {
-      final userId =
-          Provider.of<AuthProvider>(globalContext, listen: false).userId;
+      final userId = Provider.of<AuthProvider>(globalContext, listen: false).userId;
 
       if (userId == null) {
-        ScaffoldMessenger.of(globalContext).showSnackBar(
-          const SnackBar(
-            content: Text("Error: No se pudo identificar al usuario"),
-          ),
-        );
+        ScaffoldMessenger.of(globalContext).showSnackBar(const SnackBar(content: Text("Error: No se pudo identificar al usuario")));
         return;
       }
 
-      final paymentProvider = Provider.of<PaymentProvider>(
-        globalContext,
-        listen: false,
-      );
+      final paymentProvider = Provider.of<PaymentProvider>(globalContext, listen: false);
 
       final orderData = {
         'payment_method': paymentProvider.selectedMethod,
@@ -139,29 +123,22 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
         'set_paid': false,
         'billing': customerDetails,
         'shipping': customerDetails,
-        'customer_note':
-            'El cliente desea pagar con: ${paymentProvider.selectedMethod}',
+        'customer_note': 'El cliente desea pagar con: ${paymentProvider.selectedMethod}',
 
         'line_items':
             cartItems.map((item) {
               return {'product_id': item['id'], 'quantity': item['quantity']};
             }).toList(),
-        'enlace_direccion':
-            selectedLocation != null
-                ? "https://maps.google.com/?q=${selectedLocation}"
-                : "",
+        'enlace_direccion': selectedLocation != null ? "https://maps.google.com/?q=$selectedLocation" : "",
         'meta_data': [
-          {
-            'key': 'razon_social',
-            'value': customerDetails['razon_social'] ?? '',
-          },
+          {'key': 'razon_social', 'value': customerDetails['razon_social'] ?? ''},
           {'key': 'ruc', 'value': customerDetails['ruc'] ?? ''},
 
           // {'key': 'tipo_pago', 'value': selectedPaymentMethod},
         ],
       };
 
-      print("Datos del pedido enviados: $orderData");
+      // print("Datos del pedido enviados: $orderData");
 
       // Enviar el pedido a WooCommerce
       final wooService = WooCommerceService();
@@ -171,9 +148,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
       Provider.of<CartProvider>(globalContext, listen: false).clearCart();
 
       // Mostrar el SnackBar
-      ScaffoldMessenger.of(globalContext).showSnackBar(
-        const SnackBar(content: Text("Pedido enviado exitosamente")),
-      );
+      ScaffoldMessenger.of(globalContext).showSnackBar(const SnackBar(content: Text("Pedido enviado exitosamente")));
 
       // Redirigir después de un pequeño retraso
       Future.delayed(const Duration(seconds: 2), () {
@@ -184,9 +159,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
         );
       });
     } catch (e) {
-      ScaffoldMessenger.of(
-        globalContext,
-      ).showSnackBar(SnackBar(content: Text("Error al enviar el pedido: $e")));
+      ScaffoldMessenger.of(globalContext).showSnackBar(SnackBar(content: Text("Error al enviar el pedido: $e")));
     }
   }
 
@@ -229,649 +202,438 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
     final userId = Provider.of<AuthProvider>(context, listen: false).userId;
     final token = Provider.of<AuthProvider>(context, listen: false).token;
 
-    var outlineInputBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16.0),
-    );
+    var outlineInputBorder = OutlineInputBorder(borderRadius: BorderRadius.circular(16.0));
     // Calcular subtotal, envío y total
-    final subtotal = widget.cartItems.fold(
-      0.0,
-      (sum, item) => sum + double.parse(item['price']) * item['quantity'],
-    );
+    final subtotal = widget.cartItems.fold(0.0, (sum, item) => sum + double.parse(item['price']) * item['quantity']);
     const shippingCost = 15000; // Costo de envío fijo
     final total = subtotal + shippingCost;
     final formKey = GlobalKey<FormState>();
 
-    return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 245, 216, 41),
-      appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 245, 216, 41),
-        surfaceTintColor: Colors.transparent,
-        title: const Text('Detalles del pedido'),
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-          color: Color.fromARGB(255, 255, 255, 255),
+    return SafeArea(
+      top: false,
+      child: Scaffold(
+        backgroundColor: AppColors.yellow,
+        appBar: AppBar(
+          backgroundColor: AppColors.yellow,
+          iconTheme: const IconThemeData(color: Colors.black),
+          surfaceTintColor: Colors.transparent,
+          title: const Text('Detalles del pedido'),
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                const SizedBox(height: 10),
-                // Resumen del carrito
-                Container(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    border: const Border(
-                      top: BorderSide(color: Colors.grey, width: 1),
-                      bottom: BorderSide(color: Colors.grey, width: 3),
+        body: Container(
+          decoration: const BoxDecoration(borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)), color: Color.fromARGB(255, 255, 255, 255)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 20),
+                  // Resumen del carrito
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      border: const Border(top: BorderSide(color: Colors.grey, width: 1), bottom: BorderSide(color: Colors.grey, width: 3)),
+                    ),
+                    // RESUMEN DEL CARRITO
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("Subtotal:", style: TextStyle(fontSize: 16)),
+                            Text("₲. ${numberFormat(subtotal.toStringAsFixed(0))}", style: const TextStyle(fontSize: 16)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("Envío:", style: TextStyle(fontSize: 16)),
+                            Text("₲. ${numberFormat(shippingCost.toStringAsFixed(0))}", style: const TextStyle(fontSize: 16)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("Total:", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                            Text("₲. ${numberFormat(total.toStringAsFixed(0))}", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  // RESUMEN DEL CARRITO
-                  child: Column(
+                  // Facturacion y Evnvio
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(0, 20, 0, 0),
+                    child: Align(alignment: Alignment.bottomLeft, child: Text("Datos del usuario", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+                  ),
+
+                  Row(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            "Subtotal:",
-                            style: TextStyle(fontSize: 16),
-                          ),
-                          Text(
-                            "₲. ${numberFormat(subtotal.toStringAsFixed(0))}",
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text("Envío:", style: TextStyle(fontSize: 16)),
-                          Text(
-                            "₲. ${numberFormat(shippingCost.toStringAsFixed(0))}",
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            "Total:",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            "₲. ${numberFormat(total.toStringAsFixed(0))}",
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          isLoading
+                              ? Shimmer.fromColors(
+                                baseColor: Colors.grey[300]!,
+                                highlightColor: Colors.grey[100]!,
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.person),
+                                    const SizedBox(width: 5),
+                                    Container(
+                                      width: 100, // Ancho de placeholder
+                                      height: 20, // Alto de placeholder
+                                      color: Colors.grey, // Placeholder para el texto
+                                    ),
+                                  ],
+                                ),
+                              )
+                              : Row(
+                                children: [
+                                  const Icon(Icons.person),
+                                  const SizedBox(width: 5),
+                                  Text('${nameController.text} ${lastNameController.text}', style: const TextStyle(fontSize: 14)),
+                                ],
+                              ),
+                          const SizedBox(height: 10), // Espaciado entre filas
+                          // Segundo Row
+                          isLoading
+                              ? Shimmer.fromColors(
+                                baseColor: Colors.grey[300]!,
+                                highlightColor: Colors.grey[100]!,
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.email),
+                                    const SizedBox(width: 5),
+                                    Container(width: 100, height: 20, color: Colors.grey),
+                                    const SizedBox(width: 20),
+                                    const Icon(Icons.phone),
+                                    const SizedBox(width: 5),
+                                    Container(width: 100, height: 20, color: Colors.grey),
+                                  ],
+                                ),
+                              )
+                              : Row(
+                                children: [
+                                  const Icon(Icons.email),
+                                  const SizedBox(width: 5),
+                                  Text(emailController.text, style: const TextStyle(fontSize: 13)),
+                                  const SizedBox(width: 20),
+                                  const Icon(Icons.phone),
+                                  const SizedBox(width: 5),
+                                  Text(phoneController.text, style: const TextStyle(fontSize: 14)),
+                                ],
+                              ),
                         ],
                       ),
                     ],
                   ),
-                ),
-                // Facturacion y Evnvio
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(0, 20, 0, 0),
-                  child: Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Text(
-                      "Datos del usuario",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
 
-                Row(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  Form(
+                    key: formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        isLoading
-                            ? Shimmer.fromColors(
-                              baseColor: Colors.grey[300]!,
-                              highlightColor: Colors.grey[100]!,
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.person),
-                                  const SizedBox(width: 5),
-                                  Container(
-                                    width: 100, // Ancho de placeholder
-                                    height: 20, // Alto de placeholder
-                                    color:
-                                        Colors
-                                            .grey, // Placeholder para el texto
-                                  ),
-                                ],
-                              ),
-                            )
-                            : Row(
+                        // Campos existentes
+                        const SizedBox(height: 10),
+
+                        userId == null
+                            ? Column(
                               children: [
-                                const Icon(Icons.person),
-                                const SizedBox(width: 5),
-                                Text(
-                                  '${nameController.text} ${lastNameController.text}',
-                                  style: const TextStyle(fontSize: 14),
+                                // NOMBRE
+                                TextFormField(
+                                  controller: nameController,
+                                  decoration: InputDecoration(labelText: 'Nombre', prefixIcon: const Icon(Icons.person), border: outlineInputBorder),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Por favor ingresa tu nombre';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 20),
+                                // APELLIDO
+                                TextFormField(
+                                  controller: lastNameController,
+                                  decoration: InputDecoration(labelText: 'Apellido', prefixIcon: const Icon(Icons.person), border: outlineInputBorder),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Por favor ingresa tu apellido';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 20),
+                                const Padding(
+                                  padding: EdgeInsets.fromLTRB(0, 20, 0, 10),
+                                  child: Align(alignment: Alignment.bottomLeft, child: Text("Datos de Contacto", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+                                ),
+                                const SizedBox(height: 20),
+                                TextFormField(
+                                  controller: emailController,
+                                  decoration: InputDecoration(labelText: 'Email', prefixIcon: const Icon(Icons.email), border: outlineInputBorder),
+
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Por favor ingresa tu email';
+                                    } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                                      return 'Por favor ingresa un email válido';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 20),
+                                TextFormField(
+                                  controller: phoneController,
+                                  decoration: InputDecoration(labelText: 'Teléfono', prefixIcon: const Icon(Icons.phone), border: outlineInputBorder),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Por favor ingresa tu teléfono';
+                                    }
+                                    return null;
+                                  },
                                 ),
                               ],
-                            ),
-                        const SizedBox(height: 10), // Espaciado entre filas
-                        // Segundo Row
-                        isLoading
-                            ? Shimmer.fromColors(
-                              baseColor: Colors.grey[300]!,
-                              highlightColor: Colors.grey[100]!,
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.email),
-                                  const SizedBox(width: 5),
-                                  Container(
-                                    width: 100,
-                                    height: 20,
-                                    color: Colors.grey,
-                                  ),
-                                  const SizedBox(width: 20),
-                                  const Icon(Icons.phone),
-                                  const SizedBox(width: 5),
-                                  Container(
-                                    width: 100,
-                                    height: 20,
-                                    color: Colors.grey,
-                                  ),
-                                ],
-                              ),
                             )
-                            : Row(
-                              children: [
-                                const Icon(Icons.email),
-                                const SizedBox(width: 5),
-                                Text(
-                                  emailController.text,
-                                  style: const TextStyle(fontSize: 13),
-                                ),
-                                const SizedBox(width: 20),
-                                const Icon(Icons.phone),
-                                const SizedBox(width: 5),
-                                Text(
-                                  phoneController.text,
-                                  style: const TextStyle(fontSize: 14),
-                                ),
-                              ],
+                            : const Padding(
+                              padding: EdgeInsets.fromLTRB(0, 20, 0, 10),
+                              child: Align(alignment: Alignment.bottomLeft, child: Text("Dirección de envío ", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
                             ),
-                      ],
-                    ),
-                  ],
-                ),
 
-                Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Campos existentes
-                      const SizedBox(height: 10),
+                        // Lista de recciones
+                        FutureBuilder<List<dynamic>>(
+                          future: PerfilService().obtenerUbicacionesAdicionales(token!, userId!),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState == ConnectionState.waiting) {
+                              return const Center(child: CircularProgressIndicator());
+                            } else if (snapshot.hasError) {
+                              return Center(child: Text('Error: ${snapshot.error}'));
+                            } else if (snapshot.hasData) {
+                              final ubicaciones = snapshot.data!;
+                              return Row(
+                                children: [
+                                  Expanded(
+                                    child: DropdownButtonFormField<String>(
+                                      initialValue: selectedLocation, // Asigna la opción seleccionada al Dropdown
+                                      decoration: InputDecoration(labelText: 'Ubicaciones guardadas', border: outlineInputBorder),
+                                      items:
+                                          ubicaciones.map((ubicacion) {
+                                            final String enlaceMapa = 'https://maps.google.com/?q=${ubicacion['latitud']},${ubicacion['longitud']}';
 
-                      userId == null
-                          ? Column(
-                            children: [
-                              // NOMBRE
-                              TextFormField(
-                                controller: nameController,
-                                decoration: InputDecoration(
-                                  labelText: 'Nombre',
-                                  prefixIcon: const Icon(Icons.person),
-                                  border: outlineInputBorder,
-                                ),
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'Por favor ingresa tu nombre';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 20),
-                              // APELLIDO
-                              TextFormField(
-                                controller: lastNameController,
-                                decoration: InputDecoration(
-                                  labelText: 'Apellido',
-                                  prefixIcon: const Icon(Icons.person),
-                                  border: outlineInputBorder,
-                                ),
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'Por favor ingresa tu apellido';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 20),
-                              const Padding(
-                                padding: EdgeInsets.fromLTRB(0, 20, 0, 10),
-                                child: Align(
-                                  alignment: Alignment.bottomLeft,
-                                  child: Text(
-                                    "Datos de Contacto",
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w600,
+                                            final String value =
+                                                '${ubicacion['calle_principal']},  Nro. de Casa o Dpto.: ${ubicacion['numeracion']} - Ubicación en GoogleMap: $enlaceMapa';
+                                            return DropdownMenuItem<String>(
+                                              value: value,
+                                              child: Text(
+                                                ubicacion['nombre_ubicacion'], // Título visible
+                                              ),
+                                            );
+                                          }).toList(),
+                                      onChanged: (value) {
+                                        setState(() {
+                                          selectedLocation = value; // Guardar ubicación seleccionada
+                                        });
+                                        // print('Ubicación seleccionada: $value');
+                                      },
                                     ),
                                   ),
-                                ),
+                                  Container(
+                                    margin: const EdgeInsets.fromLTRB(10, 0, 0, 0),
+                                    width: 42,
+                                    height: 42,
+                                    decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(30)), color: Color.fromARGB(255, 203, 53, 56)),
+                                    child: IconButton(
+                                      icon: const Icon(Icons.clear, color: Colors.white, size: 24), // Ícono de "X"
+                                      onPressed: () {
+                                        setState(() {
+                                          selectedLocation = null; // Limpiar selección
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              );
+                            } else {
+                              return const Center(child: Text('No hay ubicaciones disponibles'));
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(backgroundColor: const Color.fromARGB(255, 203, 53, 56)),
+                                onPressed: () {
+                                  Navigator.push(context, MaterialPageRoute(builder: (context) => const AddAddressScreen()));
+                                },
+                                icon: const Icon(Icons.add_circle_outline, size: 20, color: Colors.white),
+                                label: const Text('Agregar dirección', style: TextStyle(color: Colors.white, fontSize: 16)),
                               ),
+                            ),
+                          ],
+                        ),
+                        Visibility(
+                          visible: selectedLocation == null || !tieneUbicacionesGuardadas,
+                          child: Column(
+                            children: [
                               const SizedBox(height: 20),
-                              TextFormField(
-                                controller: emailController,
+                              // Dropdown para seleccionar la ciudad/localidad
+                              DropdownButtonFormField<String>(
                                 decoration: InputDecoration(
-                                  labelText: 'Email',
-                                  prefixIcon: const Icon(Icons.email),
+                                  prefixIcon: const Icon(Icons.location_city),
                                   border: outlineInputBorder,
+                                  labelText: 'Seleccione una Localidad / Ciudad',
                                 ),
-
+                                value: selectedCityId,
+                                items:
+                                    cities.map((city) {
+                                      return DropdownMenuItem<String>(
+                                        value: city['name'], // ID de la ciudad
+                                        child: Text(city['name']!, style: const TextStyle(fontSize: 13)),
+                                      );
+                                    }).toList(),
+                                onChanged: (value) {
+                                  setState(() {
+                                    selectedCityId = value; // Actualizar la selección
+                                  });
+                                },
                                 validator: (value) {
+                                  // Si hay una ubicación seleccionada, no es obligatorio
+                                  if (selectedLocation != null) {
+                                    return null;
+                                  }
+
+                                  // Validación estándar si no hay ubicación seleccionada
                                   if (value == null || value.isEmpty) {
-                                    return 'Por favor ingresa tu email';
-                                  } else if (!RegExp(
-                                    r'^[^@]+@[^@]+\.[^@]+',
-                                  ).hasMatch(value)) {
-                                    return 'Por favor ingresa un email válido';
+                                    return 'Por favor selecciona una ciudad';
                                   }
                                   return null;
                                 },
                               ),
                               const SizedBox(height: 20),
+
+                              // Campo para dirección
                               TextFormField(
-                                controller: phoneController,
-                                decoration: InputDecoration(
-                                  labelText: 'Teléfono',
-                                  prefixIcon: const Icon(Icons.phone),
-                                  border: outlineInputBorder,
-                                ),
+                                controller: addressController,
+                                decoration: InputDecoration(prefixIcon: const Icon(Icons.place), border: outlineInputBorder, labelText: 'Nombre de la calle y número de casa'),
                                 validator: (value) {
+                                  // Si hay una ubicación seleccionada, este campo no es obligatorio
+                                  if (selectedLocation != null) {
+                                    return null;
+                                  }
+
+                                  // Validación estándar
                                   if (value == null || value.isEmpty) {
-                                    return 'Por favor ingresa tu teléfono';
+                                    return 'Por favor ingresa tu dirección';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 20),
+
+                              // Campo para barrio
+                              TextFormField(
+                                controller: barrioController,
+                                decoration: InputDecoration(prefixIcon: const Icon(Icons.map), border: outlineInputBorder, labelText: 'Barrio'),
+                                validator: (value) {
+                                  // Si hay una ubicación seleccionada, este campo no es obligatorio
+                                  if (selectedLocation != null) {
+                                    return null;
+                                  }
+
+                                  // Validación estándar
+                                  if (value == null || value.isEmpty) {
+                                    return 'Por favor ingresa tu Barrio ';
                                   }
                                   return null;
                                 },
                               ),
                             ],
-                          )
-                          : const Padding(
-                            padding: EdgeInsets.fromLTRB(0, 20, 0, 10),
-                            child: Align(
-                              alignment: Alignment.bottomLeft,
-                              child: Text(
-                                "Dirección de envío ",
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                      // Lista de recciones
-                      FutureBuilder<List<dynamic>>(
-                        future: PerfilService().obtenerUbicacionesAdicionales(
-                          token!,
-                          userId!,
-                        ),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          } else if (snapshot.hasError) {
-                            return Center(
-                              child: Text('Error: ${snapshot.error}'),
-                            );
-                          } else if (snapshot.hasData) {
-                            final ubicaciones = snapshot.data!;
-                            return Row(
-                              children: [
-                                Expanded(
-                                  child: DropdownButtonFormField<String>(
-                                    value:
-                                        selectedLocation, // Asigna la opción seleccionada al Dropdown
-                                    decoration: InputDecoration(
-                                      labelText: 'Ubicaciones guardadas',
-                                      border: outlineInputBorder,
-                                    ),
-                                    items:
-                                        ubicaciones.map((ubicacion) {
-                                          final String enlaceMapa =
-                                              'https://maps.google.com/?q=${ubicacion['latitud']},${ubicacion['longitud']}';
-
-                                          final String value =
-                                              '${ubicacion['calle_principal']},  Nro. de Casa o Dpto.: ${ubicacion['numeracion']} - Ubicación en GoogleMap: $enlaceMapa';
-                                          return DropdownMenuItem<String>(
-                                            value: value,
-                                            child: Text(
-                                              ubicacion['nombre_ubicacion'], // Título visible
-                                            ),
-                                          );
-                                        }).toList(),
-                                    onChanged: (value) {
-                                      setState(() {
-                                        selectedLocation =
-                                            value; // Guardar ubicación seleccionada
-                                      });
-                                      print('Ubicación seleccionada: $value');
-                                    },
-                                  ),
-                                ),
-                                Container(
-                                  margin: const EdgeInsets.fromLTRB(
-                                    10,
-                                    0,
-                                    0,
-                                    0,
-                                  ),
-                                  width: 42,
-                                  height: 42,
-                                  decoration: const BoxDecoration(
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(30),
-                                    ),
-                                    color: Color.fromARGB(255, 203, 53, 56),
-                                  ),
-                                  child: IconButton(
-                                    icon: const Icon(
-                                      Icons.clear,
-                                      color: Colors.white,
-                                      size: 24,
-                                    ), // Ícono de "X"
-                                    onPressed: () {
-                                      setState(() {
-                                        selectedLocation =
-                                            null; // Limpiar selección
-                                      });
-                                    },
-                                  ),
-                                ),
-                              ],
-                            );
-                          } else {
-                            return const Center(
-                              child: Text('No hay ubicaciones disponibles'),
-                            );
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color.fromARGB(
-                                  255,
-                                  203,
-                                  53,
-                                  56,
-                                ),
-                              ),
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder:
-                                        (context) => const AddAddressScreen(),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.add_circle_outline,
-                                size: 20,
-                                color: Colors.white,
-                              ),
-                              label: const Text(
-                                'Agregar dirección',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Visibility(
-                        visible:
-                            selectedLocation == null ||
-                            !tieneUbicacionesGuardadas,
-                        child: Column(
-                          children: [
-                            const SizedBox(height: 20),
-                            // Dropdown para seleccionar la ciudad/localidad
-                            DropdownButtonFormField<String>(
-                              decoration: InputDecoration(
-                                prefixIcon: const Icon(Icons.location_city),
-                                border: outlineInputBorder,
-                                labelText: 'Seleccione una Localidad / Ciudad',
-                              ),
-                              value: selectedCityId,
-                              items:
-                                  cities.map((city) {
-                                    return DropdownMenuItem<String>(
-                                      value: city['name'], // ID de la ciudad
-                                      child: Text(
-                                        city['name']!,
-                                        style: const TextStyle(fontSize: 13),
-                                      ),
-                                    );
-                                  }).toList(),
-                              onChanged: (value) {
-                                setState(() {
-                                  selectedCityId =
-                                      value; // Actualizar la selección
-                                });
-                              },
-                              validator: (value) {
-                                // Si hay una ubicación seleccionada, no es obligatorio
-                                if (selectedLocation != null) {
-                                  return null;
-                                }
-
-                                // Validación estándar si no hay ubicación seleccionada
-                                if (value == null || value.isEmpty) {
-                                  return 'Por favor selecciona una ciudad';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 20),
-
-                            // Campo para dirección
-                            TextFormField(
-                              controller: addressController,
-                              decoration: InputDecoration(
-                                prefixIcon: const Icon(Icons.place),
-                                border: outlineInputBorder,
-                                labelText:
-                                    'Nombre de la calle y número de casa',
-                              ),
-                              validator: (value) {
-                                // Si hay una ubicación seleccionada, este campo no es obligatorio
-                                if (selectedLocation != null) {
-                                  return null;
-                                }
-
-                                // Validación estándar
-                                if (value == null || value.isEmpty) {
-                                  return 'Por favor ingresa tu dirección';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 20),
-
-                            // Campo para barrio
-                            TextFormField(
-                              controller: barrioController,
-                              decoration: InputDecoration(
-                                prefixIcon: const Icon(Icons.map),
-                                border: outlineInputBorder,
-                                labelText: 'Barrio',
-                              ),
-                              validator: (value) {
-                                // Si hay una ubicación seleccionada, este campo no es obligatorio
-                                if (selectedLocation != null) {
-                                  return null;
-                                }
-
-                                // Validación estándar
-                                if (value == null || value.isEmpty) {
-                                  return 'Por favor ingresa tu Barrio ';
-                                }
-                                return null;
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(0, 20, 0, 10),
-                        child: Align(
-                          alignment: Alignment.bottomLeft,
-                          child: Text(
-                            "Datos de Facturación",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                            ),
                           ),
                         ),
-                      ),
-                      // Nuevos campos para facturación
-                      TextFormField(
-                        controller: razonSocialController,
-                        decoration: InputDecoration(
-                          labelText: 'Razón Social',
-                          prefixIcon: const Icon(Icons.person_pin_rounded),
-                          border: outlineInputBorder,
+
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(0, 20, 0, 10),
+                          child: Align(alignment: Alignment.bottomLeft, child: Text("Datos de Facturación", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
                         ),
-                        validator: (value) {
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 20),
-                      TextFormField(
-                        controller: rucController,
-                        decoration: InputDecoration(
-                          labelText: 'RUC/Cédula',
-                          prefixIcon: const Icon(Icons.info),
-                          border: outlineInputBorder,
+                        // Nuevos campos para facturación
+                        TextFormField(
+                          controller: razonSocialController,
+                          decoration: InputDecoration(labelText: 'Razón Social', prefixIcon: const Icon(Icons.person_pin_rounded), border: outlineInputBorder),
+                          validator: (value) {
+                            return null;
+                          },
                         ),
-                        validator: (value) {
-                          // Este campo tampoco es obligatorio
-                          return null;
-                        },
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: rucController,
+                          decoration: InputDecoration(labelText: 'RUC/Cédula', prefixIcon: const Icon(Icons.info), border: outlineInputBorder),
+                          validator: (value) {
+                            // Este campo tampoco es obligatorio
+                            return null;
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(0, 20, 0, 10),
+                    child: Align(alignment: Alignment.bottomLeft, child: Text("Metodo de Pago", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+                  ),
+                  // SELECTOR DE METODO DE PAGO
+                  const SelectMetodPay(),
+
+                  // Text("Método seleccionado: ${paymentProvider.selectedMethod}"),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.yellow,
+                            padding: const EdgeInsets.symmetric(vertical: 12.0),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                            elevation: 0,
+                          ),
+                          onPressed: () async {
+                            // Verifica si el formulario es válido o si hay una ubicación guardada seleccionada
+                            if (formKey.currentState!.validate() && (selectedCityId != null || selectedLocation != null)) {
+                              sendOrder(
+                                context, // Contexto de la nueva pantalla
+                                widget.cartItems.cast<Map<String, dynamic>>(),
+                                {
+                                  'first_name': nameController.text,
+                                  'last_name': lastNameController.text,
+                                  'address_1': selectedLocation ?? addressController.text,
+                                  'address_2': 'Barrio:  ${barrioController.text}',
+                                  'barrio': barrioController.text,
+                                  'city': selectedCityId ?? '', // Usa un valor vacío si no aplica
+                                  'email': emailController.text,
+                                  'phone': phoneController.text,
+                                  'razon_social': razonSocialController.text,
+                                  'ruc': rucController.text,
+                                },
+                              );
+                              // print("Datos del pedido enviados: $sendOrder");
+
+                              // Vacía el formulario después de enviar el pedido
+                              clearFormFields();
+                            } else {
+                              // Muestra un mensaje si no se cumple la validación
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Por favor completa los campos requeridos antes de enviar el pedido')));
+                            }
+                          },
+                          child: const Text('Enviar Pedido', style: TextStyle(fontSize: 18, color: AppColors.gray)),
+                        ),
                       ),
                     ],
                   ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(0, 20, 0, 10),
-                  child: Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Text(
-                      "Metodo de Pago",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                // SELECTOR DE METODO DE PAGO
-                const SelectMetodPay(),
-
-                // Text("Método seleccionado: ${paymentProvider.selectedMethod}"),
-                const SizedBox(height: 30),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(
-                            255,
-                            122,
-                            153,
-                            12,
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                        ),
-                        onPressed: () async {
-                          // Verifica si el formulario es válido o si hay una ubicación guardada seleccionada
-                          if (formKey.currentState!.validate() &&
-                              (selectedCityId != null ||
-                                  selectedLocation != null)) {
-                            sendOrder(
-                              context, // Contexto de la nueva pantalla
-                              widget.cartItems.cast<Map<String, dynamic>>(),
-                              {
-                                'first_name': nameController.text,
-                                'last_name': lastNameController.text,
-                                'address_1':
-                                    selectedLocation ?? addressController.text,
-                                'address_2':
-                                    'Barrio:  ${barrioController.text}',
-                                'barrio': barrioController.text,
-                                'city':
-                                    selectedCityId ??
-                                    '', // Usa un valor vacío si no aplica
-                                'email': emailController.text,
-                                'phone': phoneController.text,
-                                'razon_social': razonSocialController.text,
-                                'ruc': rucController.text,
-                              },
-                            );
-                            print("Datos del pedido enviados: $sendOrder");
-
-                            // Vacía el formulario después de enviar el pedido
-                            clearFormFields();
-                          } else {
-                            // Muestra un mensaje si no se cumple la validación
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Por favor completa los campos requeridos antes de enviar el pedido',
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                        child: const Text(
-                          'Enviar Pedido',
-                          style: TextStyle(fontSize: 18, color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-              ],
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
           ),
         ),

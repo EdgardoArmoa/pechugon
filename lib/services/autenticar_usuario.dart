@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -8,51 +9,60 @@ import 'package:provider/provider.dart';
 
 import '../provider/auth_provider.dart';
 
-Future<void> loginUser(
-  BuildContext context,
-  String email,
-  String password,
-) async {
-  final response = await http.post(
-    Uri.parse('https://pechugon.com/wp-json/jwt-auth/v1/token'),
-    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-    body: {'username': email, 'password': password},
-  );
+Future<void> loginUser(BuildContext context, String email, String password) async {
+  // Se obtienen antes de los "await" para no usar el context después
+  final auth = context.read<AuthProvider>();
+  final wishlist = context.read<WishlistProvider>();
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
 
-  if (response.statusCode == 200) {
-    final responseData = jsonDecode(response.body);
-    final token = responseData['token'];
-    final userId = responseData['user_id'];
-    final userName = responseData['user_display_name'];
+  void mostrar(String mensaje) => messenger.showSnackBar(SnackBar(content: Text(mensaje)));
 
-    await Provider.of<AuthProvider>(
-      context,
-      listen: false,
-    ).saveAuthData(token, userName, userId, email);
+  try {
+    final response = await http
+        .post(
+          Uri.parse('https://pechugon.com/wp-json/jwt-auth/v1/token'),
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: {'username': email.trim(), 'password': password},
+        )
+        .timeout(const Duration(seconds: 20));
 
-    await Provider.of<WishlistProvider>(
-      context,
-      listen: false,
-    ).loadWishlistFromLocalStorage(userId.toString());
+    if (response.statusCode != 200) {
+      debugPrint('Error al iniciar sesión (${response.statusCode}): ${response.body}');
+      mostrar('Error: Usuario o contraseña inválidos');
+      return;
+    }
 
-    print('Token JWT: $token');
-    print('User ID: $userId');
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text("¡Inicio de sesión exitoso!")));
+    // Según el plugin JWT, los datos vienen dentro de "data" o en la raíz
+    final data = body['data'] is Map ? body['data'] as Map : body;
+    final token = data['token']?.toString();
+    final userName = (data['displayName'] ?? data['user_display_name'])?.toString();
+    final userId = int.tryParse('${data['id'] ?? data['user_id']}');
 
-    Provider.of<AuthProvider>(context, listen: false).loadAuthData();
+    if (token == null || userName == null || userId == null) {
+      // Solo se muestran los nombres de los campos, nunca el token
+      debugPrint('Respuesta inesperada. Campos: ${body.keys} / ${data.keys}');
+      mostrar('No se pudo iniciar sesión. Respuesta inesperada del servidor.');
+      return;
+    }
 
-    // Redirigir al usuario a la pantalla principal después del login
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
-    );
-  } else {
-    print('Error al iniciar sesión: ${response.body}');
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Error: Usuario o contraseña inválidos")),
-    );
+    // El último parámetro es la URL de la imagen de perfil, no el correo
+    await auth.saveAuthData(token, userName, userId, null);
+    await wishlist.loadWishlistFromLocalStorage(userId.toString());
+
+    mostrar('¡Inicio de sesión exitoso!');
+    unawaited(auth.loadAuthData());
+
+    navigator.pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
+  } on TimeoutException {
+    mostrar('El servidor tardó demasiado. Intentá de nuevo.');
+  } on http.ClientException catch (e) {
+    debugPrint('Error de conexión: $e');
+    mostrar('No se pudo conectar. Revisá tu internet.');
+  } catch (e, stack) {
+    debugPrint('Error en loginUser: $e\n$stack');
+    mostrar('Ocurrió un error al iniciar sesión.');
   }
 }

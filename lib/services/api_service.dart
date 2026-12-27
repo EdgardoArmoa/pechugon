@@ -19,10 +19,7 @@ class ApiService {
       }
 
       // Hacemos la solicitud a la API
-      final response = await http.get(
-        Uri.parse('https://pechugon.com/wp-json/custom/v1/wishlist'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
+      final response = await http.get(Uri.parse('https://pechugon.com/wp-json/custom/v1/wishlist'), headers: {'Authorization': 'Bearer $token'});
 
       // Validamos la respuesta del servidor
       if (response.statusCode == 200) {
@@ -34,22 +31,16 @@ class ApiService {
         }
       } else if (response.statusCode == 401) {
         // Manejo de errores de autenticación
-        throw Exception(
-          'Autenticación fallida. Por favor, verifica tus credenciales.',
-        );
+        throw Exception('Autenticación fallida. Por favor, verifica tus credenciales.');
       } else {
         // Otros posibles errores
-        throw Exception(
-          'Error al obtener el ID de la lista de deseos: ${response.body}',
-        );
+        throw Exception('Error al obtener el ID de la lista de deseos: ${response.body}');
       }
     }
     // Lo volvemos a lanzar para manejarlo más arriba si es necesario
     catch (error) {
-      print('Error en fetchWishlistId: $error');
-      return Future.error(
-        'No se pudo cargar la lista de deseos. Por favor, verifica tu conexión o inicia sesión.',
-      );
+      // print('Error en fetchWishlistId: $error');
+      return Future.error('No se pudo cargar la lista de deseos. Por favor, verifica tu conexión o inicia sesión.');
     }
   }
 }

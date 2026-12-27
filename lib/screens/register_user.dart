@@ -1,12 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pechugon/screens/login.dart';
+import 'package:pechugon/utils/colors.dart';
+import 'package:pechugon/widgets/app_bar.dart';
 import 'package:provider/provider.dart';
 
-// import 'package:shop/widgets/app_bar.dart' show NewAppBar;
-
 import '../provider/auth_provider.dart';
-
-// import '../widgets/app_drawer.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -17,172 +15,204 @@ class RegisterScreen extends StatefulWidget {
 
 class RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
-  String _username = '';
-  String _email = '';
-  String _password = '';
+  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
 
-  void _register(BuildContext context) async {
-    if (_formKey.currentState!.validate()) {
-      _formKey.currentState!.save();
+  bool _ocultarPassword = true;
+  bool _ocultarConfirm = true;
+  bool _enviando = false;
 
-      // Llama al método registerUser del AuthProvider
-      final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      final result = await authProvider.registerUser(
-        _username,
-        _email,
-        _password,
-      );
+  // Requisitos de la contraseña (los mismos que valida el servidor)
+  final Map<String, bool Function(String)> _requisitos = {
+    'Mínimo 8 caracteres': (v) => v.length >= 8,
+    'Al menos una letra': (v) => RegExp(r'\p{L}', unicode: true).hasMatch(v),
+    'Al menos un número': (v) => RegExp(r'\d').hasMatch(v),
+    'Al menos un símbolo (ej. ! @ # \$ . -)': (v) => RegExp(r'[^\p{L}\d\s]', unicode: true).hasMatch(v),
+  };
 
-      // Muestra un mensaje al usuario dependiendo del resultado
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(result ?? 'Error desconocido')));
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
 
-      // Si el registro fue exitoso, navegar a LoginScreen()
-      if (result == "Usuario registrado con éxito") {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => LoginScreen()),
-        );
+  Future<void> _register() async {
+    if (_enviando || !_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+
+    final auth = context.read<AuthProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _enviando = true);
+
+    final result = await auth.registerUser(_usernameController.text.trim(), _emailController.text.trim(), _passwordController.text);
+
+    if (!mounted) return;
+    setState(() => _enviando = false);
+    messenger.showSnackBar(SnackBar(content: Text(result ?? 'Error desconocido')));
+
+    if (result == 'Usuario registrado con éxito') {
+      // Vuelve al login sin abrir una pantalla duplicada
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      } else {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
       }
     }
+  }
+
+  InputDecoration _decoracion(String label, IconData icono, {Widget? sufijo}) {
+    return InputDecoration(labelText: label, prefixIcon: Icon(icono), suffixIcon: sufijo, errorMaxLines: 2, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16.0)));
+  }
+
+  Widget _ojo(bool oculto, VoidCallback alTocar) {
+    return IconButton(
+      tooltip: oculto ? 'Mostrar contraseña' : 'Ocultar contraseña',
+      icon: Icon(oculto ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+      onPressed: alTocar,
+    );
+  }
+
+  // Lista que se va marcando mientras el usuario escribe
+  Widget _listaRequisitos() {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _passwordController,
+      builder: (context, valor, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final requisito in _requisitos.entries)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    Icon(requisito.value(valor.text) ? Icons.check_circle : Icons.circle_outlined, size: 16, color: requisito.value(valor.text) ? Colors.green : Colors.grey),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(requisito.key, style: const TextStyle(fontSize: 12))),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 180, 211, 66),
-      // appBar: const NewAppBar(),
-      // drawer: const NewDrawer(),
-      body: Container(
-        decoration: const BoxDecoration(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-          color: Color.fromARGB(255, 255, 255, 255),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      decoration: const BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(50)),
-                        color: Color.fromARGB(255, 180, 211, 66),
-                      ),
-                      child: const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Icon(
-                          Icons.app_registration,
-                          size: 50,
-                          color: Colors.white,
+      backgroundColor: AppColors.yellow,
+      appBar: const NewAppBar(),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: const BoxDecoration(borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)), color: Colors.white),
+                child: Form(
+                  key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  child: AutofillGroup(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.yellow),
+                          child: const Icon(Icons.app_registration, size: 50, color: Colors.white),
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 30),
-                TextFormField(
-                  decoration: InputDecoration(
-                    labelText: 'Nombre de Usuario',
-                    prefixIcon: const Icon(Icons.person),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Por favor, introduce un nombre de usuario';
-                    }
-                    return null;
-                  },
-                  onSaved: (value) {
-                    _username = value!;
-                  },
-                ),
-                const SizedBox(height: 20),
-                TextFormField(
-                  decoration: InputDecoration(
-                    labelText: 'Correo Electrónico',
-                    prefixIcon: const Icon(Icons.email),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                    ),
-                  ),
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Por favor, introduce un correo electrónico';
-                    }
-                    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                      return 'Por favor, introduce un correo válido';
-                    }
-                    return null;
-                  },
-                  onSaved: (value) {
-                    _email = value!;
-                  },
-                ),
-                const SizedBox(height: 20),
-                TextFormField(
-                  decoration: InputDecoration(
-                    labelText: 'Contraseña',
-                    prefixIcon: const Icon(Icons.lock),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                    ),
-                  ),
-                  obscureText: true,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Por favor, introduce una contraseña';
-                    }
-                    if (value.length < 6) {
-                      return 'La contraseña debe tener al menos 6 caracteres';
-                    }
-                    return null;
-                  },
-                  onSaved: (value) {
-                    _password = value!;
-                  },
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(
-                            255,
-                            180,
-                            211,
-                            66,
+                        const SizedBox(height: 40),
+                        TextFormField(
+                          controller: _usernameController,
+                          decoration: _decoracion('Nombre de Usuario', Icons.person),
+                          textInputAction: TextInputAction.next,
+                          autocorrect: false,
+                          autofillHints: const [AutofillHints.newUsername],
+                          validator: (value) {
+                            if (!RegExp(r'^[a-zA-Z0-9._-]{3,30}$').hasMatch(value?.trim() ?? '')) {
+                              return 'Usa de 3 a 30 letras sin tildes, números, punto o guion';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _emailController,
+                          decoration: _decoracion('Correo Electrónico', Icons.email),
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autocorrect: false,
+                          autofillHints: const [AutofillHints.email],
+                          validator: (value) {
+                            if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value?.trim() ?? '')) {
+                              return 'Por favor, introduce un correo válido';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _passwordController,
+                          decoration: _decoracion('Contraseña', Icons.lock, sufijo: _ojo(_ocultarPassword, () => setState(() => _ocultarPassword = !_ocultarPassword))),
+                          obscureText: _ocultarPassword,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.newPassword],
+                          validator: (value) {
+                            final cumple = _requisitos.values.every((regla) => regla(value ?? ''));
+                            return cumple ? null : 'La contraseña no cumple los requisitos';
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        _listaRequisitos(),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _confirmController,
+                          decoration: _decoracion(
+                            'Repetir Contraseña',
+                            Icons.lock_outline,
+                            sufijo: _ojo(_ocultarConfirm, () => setState(() => _ocultarConfirm = !_ocultarConfirm)),
+                          ),
+                          obscureText: _ocultarConfirm,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _register(),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) return 'Repite tu contraseña';
+                            if (value != _passwordController.text) return 'Las contraseñas no coinciden';
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(backgroundColor: AppColors.red, elevation: 0),
+                            onPressed: _enviando ? null : _register,
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child:
+                                  _enviando
+                                      ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                                      : const Text('Registrarse', style: TextStyle(color: Colors.white, fontSize: 18)),
+                            ),
                           ),
                         ),
-                        onPressed: () => _register(context),
-                        child: const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text(
-                            'Registrarse',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                      ),
+                        const SizedBox(height: 40),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

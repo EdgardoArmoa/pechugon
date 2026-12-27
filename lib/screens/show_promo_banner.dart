@@ -1,24 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-void showPromoBanner(BuildContext context, String imagen) async {
-  showDialog(
+void showPromoBanner(BuildContext context, String imagen) {
+  showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (BuildContext context) {
+    builder: (BuildContext dialogContext) {
+      final size = MediaQuery.sizeOf(dialogContext);
+
       return Dialog(
         child: Stack(
           children: [
             Container(
-              width: MediaQuery.of(context).size.width * 0.8,
-              height: MediaQuery.of(context).size.height * 0.5,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                image: DecorationImage(
-                  image: NetworkImage(imagen),
-                  fit: BoxFit.cover,
-                ),
-              ),
+              width: size.width * 0.8,
+              height: size.height * 0.5,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), image: DecorationImage(image: NetworkImage(imagen), fit: BoxFit.cover)),
             ),
             Positioned(
               top: 8,
@@ -26,22 +22,16 @@ void showPromoBanner(BuildContext context, String imagen) async {
               child: Container(
                 width: 33,
                 height: 33,
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(26)),
-                  color: Color.fromARGB(255, 255, 255, 255),
-                ),
+                decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(26)), color: Color.fromARGB(255, 255, 255, 255)),
                 child: IconButton(
-                  // ignore: prefer_const_constructors
-                  icon: Icon(Icons.close, size: 18),
+                  icon: const Icon(Icons.close, size: 18),
                   onPressed: () async {
-                    SharedPreferences prefs =
-                        await SharedPreferences.getInstance();
-                    prefs.setBool(
-                      'bannerShown',
-                      true,
-                    ); // Guarda que el banner ha sido mostrado
+                    final navigator = Navigator.of(dialogContext);
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool('bannerShown', true);
 
-                    Navigator.of(context).pop();
+                    if (!navigator.mounted) return;
+                    navigator.pop();
                   },
                 ),
               ),

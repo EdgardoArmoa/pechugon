@@ -5,7 +5,7 @@ import 'package:pechugon/services/api_service.dart';
 import 'package:pechugon/services/cart_provider.dart';
 import 'package:pechugon/services/woocommerce_service.dart';
 import 'package:pechugon/utils/colors.dart';
-import 'package:pechugon/widgets/boton_agregar_wishList.dart';
+import 'package:pechugon/widgets/boton_agregar_wishlist.dart';
 import 'package:pechugon/widgets/floating_action_button.dart';
 import 'package:provider/provider.dart' show Consumer, Provider;
 

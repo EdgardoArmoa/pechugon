@@ -13,22 +13,16 @@ class WishlistProvider with ChangeNotifier {
   Future<void> saveWishlistToLocalStorage(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     final wishlistJson = _wishlist.map((item) => item.toJson()).toList();
-    prefs.setString(
-      'wishlist_$userId',
-      json.encode(wishlistJson),
-    ); // Usar el userId recibido como parámetro
+    prefs.setString('wishlist_$userId', json.encode(wishlistJson)); // Usar el userId recibido como parámetro
   }
 
   Future<void> loadWishlistFromLocalStorage(String userId) async {
     final prefs = await SharedPreferences.getInstance();
-    final wishlistJson = prefs.getString(
-      'wishlist_$userId',
-    ); // Cargar usando el userId
+    final wishlistJson = prefs.getString('wishlist_$userId'); // Cargar usando el userId
 
     if (wishlistJson != null) {
       final List<dynamic> decodedJson = json.decode(wishlistJson);
-      _wishlist =
-          decodedJson.map((item) => WishlistItem.fromJson(item)).toList();
+      _wishlist = decodedJson.map((item) => WishlistItem.fromJson(item)).toList();
     } else {
       _wishlist = []; // Inicializar como vacía si no hay datos para el usuario
     }
@@ -49,31 +43,25 @@ class WishlistProvider with ChangeNotifier {
 
   void addItemToWishlist(WishlistItem item, String userId) async {
     _wishlist.add(item);
-    await WishlistService().saveWishlistToLocalStorage(
-      userId,
-      _wishlist,
-    ); // Guardar la lista actualizada
+    await WishlistService().saveWishlistToLocalStorage(userId, _wishlist); // Guardar la lista actualizada
     notifyListeners();
   }
 
   // Sincronizar con almacenamiento local o servidor
   Future<void> fetchWishlistFromServer(String token) async {
     try {
-      final response = await http.get(
-        Uri.parse('https://pechugon.com/wp-json/custom/v1/wishlist'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
+      final response = await http.get(Uri.parse('https://pechugon.com/wp-json/custom/v1/wishlist'), headers: {'Authorization': 'Bearer $token'});
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body)['items'];
         _wishlist = data.map((item) => WishlistItem.fromJson(item)).toList();
         notifyListeners();
       } else {
-        print('Error al cargar la lista de deseos: ${response.body}');
+        // print('Error al cargar la lista de deseos: ${response.body}');
         throw Exception('Error al cargar la lista de deseos.');
       }
     } catch (error) {
-      print('Error en fetchWishlistFromServer: $error');
+      // print('Error en fetchWishlistFromServer: $error');
       throw Exception('Error inesperado al sincronizar la lista de deseos.');
     }
   }

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pechugon/screens/product_detail.dart';
 import 'package:pechugon/services/cart_provider.dart';
 import 'package:pechugon/services/get_products.dart';
-import 'package:pechugon/widgets/boton_agregar_wishList.dart';
+import 'package:pechugon/widgets/boton_agregar_wishlist.dart';
 import 'package:provider/provider.dart';
 
 class FeaturedProductCard extends StatefulWidget {

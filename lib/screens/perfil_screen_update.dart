@@ -14,6 +14,8 @@ class ProfileUpdateScreen extends StatefulWidget {
 class ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
   // final _formKey = GlobalKey<FormState>();
 
+  bool _guardando = false;
+
   // Controladores para los campos
   late TextEditingController _nombreUsuarioController;
   late TextEditingController _nombreController;
@@ -61,9 +63,12 @@ class ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
   Future<void> _cargarDatosPerfil() async {
     final token = Provider.of<AuthProvider>(context, listen: false).token;
 
-    if (token != null) {
+    if (token == null) return;
+
+    try {
       final datosPerfil = await PerfilService().obtenerDatosPerfil(token);
 
+      if (!mounted) return;
       // Rellenar los controladores con los datos obtenidos
       setState(() {
         _nombreUsuarioController.text = datosPerfil['nombre_usuario'] ?? '';
@@ -77,6 +82,11 @@ class ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
         _razonsocialController.text = datosPerfil['razonsocial'] ?? '';
         _rucController.text = datosPerfil['ruc'] ?? '';
       });
+    } catch (e) {
+      debugPrint('Error al cargar el perfil: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo cargar tu perfil.')));
+      Navigator.pop(context); // Evita guardar el formulario vacío sobre tus datos
     }
   }
 
@@ -84,270 +94,211 @@ class ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
   Widget build(BuildContext context) {
     // final authProvider = Provider.of<AuthProvider>(context);
 
-    var outlineInputBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16.0),
-    );
-    return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 253, 226, 229),
-      appBar: AppBar(title: const Text("Actualizar perfil")),
-      body: Container(
-        decoration: const BoxDecoration(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-          color: Color.fromARGB(255, 255, 255, 255),
-        ),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Form(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 20),
+    var outlineInputBorder = OutlineInputBorder(borderRadius: BorderRadius.circular(16.0));
+    return SafeArea(
+      top: false,
+      bottom: true,
+      child: Scaffold(
+        backgroundColor: const Color.fromARGB(255, 253, 226, 229),
+        appBar: AppBar(title: const Text("Actualizar perfil")),
+        body: Container(
+          decoration: const BoxDecoration(borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)), color: Color.fromARGB(255, 255, 255, 255)),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Form(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 20),
 
-                  const SizedBox(height: 30),
-                  TextFormField(
-                    controller: _nombreUsuarioController,
-                    decoration: InputDecoration(
-                      labelText: 'Nombre de Usuario',
-                      prefixIcon: const Icon(Icons.person),
-                      border: outlineInputBorder,
+                    const SizedBox(height: 30),
+                    TextFormField(
+                      controller: _nombreUsuarioController,
+                      readOnly: true, // El nombre de usuario no se puede cambiar
+                      decoration: InputDecoration(labelText: 'Nombre de Usuario', prefixIcon: const Icon(Icons.person), border: outlineInputBorder),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, introduce un nombre de usuario';
+                        }
+                        return null;
+                      },
+                      // onSaved: () {},
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, introduce un nombre de usuario';
-                      }
-                      return null;
-                    },
-                    // onSaved: () {},
-                  ),
 
-                  const SizedBox(height: 30),
-                  TextFormField(
-                    controller: _nombreController,
-                    decoration: InputDecoration(
-                      labelText: 'Nombre ',
-                      prefixIcon: const Icon(Icons.person),
-                      border: outlineInputBorder,
+                    const SizedBox(height: 30),
+                    TextFormField(
+                      controller: _nombreController,
+                      decoration: InputDecoration(labelText: 'Nombre ', prefixIcon: const Icon(Icons.person), border: outlineInputBorder),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, introduce un nombre de usuario';
+                        }
+                        return null;
+                      },
+                      // onSaved: () {},
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, introduce un nombre de usuario';
-                      }
-                      return null;
-                    },
-                    // onSaved: () {},
-                  ),
-                  const SizedBox(height: 30),
-                  TextFormField(
-                    controller: _apellidoController,
-                    decoration: InputDecoration(
-                      labelText: 'Apellido',
-                      prefixIcon: const Icon(Icons.person),
-                      border: outlineInputBorder,
+                    const SizedBox(height: 30),
+                    TextFormField(
+                      controller: _apellidoController,
+                      decoration: InputDecoration(labelText: 'Apellido', prefixIcon: const Icon(Icons.person), border: outlineInputBorder),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, introduce un nombre de usuario';
+                        }
+                        return null;
+                      },
+                      // onSaved: () {},
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, introduce un nombre de usuario';
-                      }
-                      return null;
-                    },
-                    // onSaved: () {},
-                  ),
-                  const SizedBox(height: 20),
-                  TextFormField(
-                    controller: _emailController,
-                    decoration: InputDecoration(
-                      labelText: 'Correo Electrónico',
-                      prefixIcon: const Icon(Icons.email),
-                      border: outlineInputBorder,
+                    const SizedBox(height: 20),
+                    TextFormField(
+                      controller: _emailController,
+                      decoration: InputDecoration(labelText: 'Correo Electrónico', prefixIcon: const Icon(Icons.email), border: outlineInputBorder),
+                      keyboardType: TextInputType.emailAddress,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, introduce un correo electrónico';
+                        }
+                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                          return 'Por favor, introduce un correo válido';
+                        }
+                        return null;
+                      },
+                      // onSaved: (value) {_email = value!;                 },
                     ),
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, introduce un correo electrónico';
-                      }
-                      if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                        return 'Por favor, introduce un correo válido';
-                      }
-                      return null;
-                    },
-                    // onSaved: (value) {_email = value!;                 },
-                  ),
-                  const SizedBox(height: 30),
-                  TextFormField(
-                    controller: _telefonoController,
-                    decoration: InputDecoration(
-                      labelText: 'Telefono',
-                      prefixIcon: const Icon(Icons.person),
-                      border: outlineInputBorder,
+                    const SizedBox(height: 30),
+                    TextFormField(
+                      controller: _telefonoController,
+                      decoration: InputDecoration(labelText: 'Telefono', prefixIcon: const Icon(Icons.person), border: outlineInputBorder),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, introduce un nombre de usuario';
+                        }
+                        return null;
+                      },
+                      // onSaved: () {},
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, introduce un nombre de usuario';
-                      }
-                      return null;
-                    },
-                    // onSaved: () {},
-                  ),
-                  const SizedBox(height: 30),
-                  TextFormField(
-                    controller: _direccionController,
-                    decoration: InputDecoration(
-                      labelText: 'Dirección',
-                      prefixIcon: const Icon(Icons.person),
-                      border: outlineInputBorder,
+                    const SizedBox(height: 30),
+                    TextFormField(
+                      controller: _direccionController,
+                      decoration: InputDecoration(labelText: 'Dirección', prefixIcon: const Icon(Icons.person), border: outlineInputBorder),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, introduce un nombre de usuario';
+                        }
+                        return null;
+                      },
+                      // onSaved: () {},
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, introduce un nombre de usuario';
-                      }
-                      return null;
-                    },
-                    // onSaved: () {},
-                  ),
 
-                  const SizedBox(height: 30),
-                  TextFormField(
-                    controller: _ciudadController,
-                    decoration: InputDecoration(
-                      labelText: 'Ciudad',
-                      prefixIcon: const Icon(Icons.person),
-                      border: outlineInputBorder,
+                    const SizedBox(height: 30),
+                    TextFormField(
+                      controller: _ciudadController,
+                      decoration: InputDecoration(labelText: 'Ciudad', prefixIcon: const Icon(Icons.person), border: outlineInputBorder),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, introduce un nombre de usuario';
+                        }
+                        return null;
+                      },
+                      // onSaved: () {},
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, introduce un nombre de usuario';
-                      }
-                      return null;
-                    },
-                    // onSaved: () {},
-                  ),
-                  const SizedBox(height: 30),
-                  // BARRIO
-                  TextFormField(
-                    controller: _barrioController,
-                    decoration: InputDecoration(
-                      labelText: 'Barrio',
-                      prefixIcon: const Icon(Icons.map),
-                      border: outlineInputBorder,
+                    const SizedBox(height: 30),
+                    // BARRIO
+                    TextFormField(
+                      controller: _barrioController,
+                      decoration: InputDecoration(labelText: 'Barrio', prefixIcon: const Icon(Icons.map), border: outlineInputBorder),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, introduce un nombre de usuario';
+                        }
+                        return null;
+                      },
+                      // onSaved: () {},
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, introduce un nombre de usuario';
-                      }
-                      return null;
-                    },
-                    // onSaved: () {},
-                  ),
-                  // RAZON SOCIAL
-                  const SizedBox(height: 30),
-                  TextFormField(
-                    controller: _razonsocialController,
-                    decoration: InputDecoration(
-                      labelText: 'Razon Social',
-                      prefixIcon: const Icon(Icons.person),
-                      border: outlineInputBorder,
+                    // RAZON SOCIAL
+                    const SizedBox(height: 30),
+                    TextFormField(
+                      controller: _razonsocialController,
+                      decoration: InputDecoration(labelText: 'Razon Social', prefixIcon: const Icon(Icons.person), border: outlineInputBorder),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, introduce un nombre de usuario';
+                        }
+                        return null;
+                      },
+                      // onSaved: () {},
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, introduce un nombre de usuario';
-                      }
-                      return null;
-                    },
-                    // onSaved: () {},
-                  ),
-                  // RUC
-                  const SizedBox(height: 30),
-                  TextFormField(
-                    controller: _rucController,
-                    decoration: InputDecoration(
-                      labelText: 'C.I. / R.U.C.',
-                      prefixIcon: const Icon(Icons.person),
-                      border: outlineInputBorder,
+                    // RUC
+                    const SizedBox(height: 30),
+                    TextFormField(
+                      controller: _rucController,
+                      decoration: InputDecoration(labelText: 'C.I. / R.U.C.', prefixIcon: const Icon(Icons.person), border: outlineInputBorder),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, introduce un nombre de usuario';
+                        }
+                        return null;
+                      },
+                      // onSaved: () {},
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, introduce un nombre de usuario';
-                      }
-                      return null;
-                    },
-                    // onSaved: () {},
-                  ),
 
-                  const SizedBox(height: 30),
+                    const SizedBox(height: 30),
 
-                  // BOTON  ACTUALAR DATOS DE PERFIL
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color.fromARGB(
-                              255,
-                              180,
-                              211,
-                              66,
-                            ),
-                          ),
-                          onPressed: () async {
-                            final token =
-                                Provider.of<AuthProvider>(
-                                  context,
-                                  listen: false,
-                                ).token;
+                    // BOTON  ACTUALAR DATOS DE PERFIL
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(backgroundColor: const Color.fromARGB(255, 180, 211, 66)),
+                            onPressed:
+                                _guardando
+                                    ? null
+                                    : () async {
+                                      final token = Provider.of<AuthProvider>(context, listen: false).token;
 
-                            if (token != null) {
-                              try {
-                                await PerfilService().actualizarDatosPerfil(
-                                  token,
-                                  {
-                                    'nombre': _nombreController.text,
-                                    'apellido': _apellidoController.text,
-                                    'email': _emailController.text,
-                                    'direccion': _direccionController.text,
-                                    'ciudad': _ciudadController.text,
-                                    'barrio': _barrioController.text,
-                                    'telefono': _telefonoController.text,
-                                    'razonsocial': _razonsocialController.text,
-                                    'ruc': _rucController.text,
-                                  },
-                                );
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Datos guardados exitosamente',
-                                    ),
-                                  ),
-                                );
-                              } catch (e) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Error: $e')),
-                                );
-                              }
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Inicia sesión para continuar'),
-                                ),
-                              );
-                            }
-                          },
-                          child: const Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Text(
-                              'Actualizar datos',
-                              style: TextStyle(color: Colors.white),
+                                      if (token != null) {
+                                        final messenger = ScaffoldMessenger.of(context);
+                                        final navigator = Navigator.of(context);
+                                        setState(() => _guardando = true);
+                                        try {
+                                          await PerfilService().actualizarDatosPerfil(token, {
+                                            'nombre': _nombreController.text,
+                                            'apellido': _apellidoController.text,
+                                            'email': _emailController.text,
+                                            'direccion': _direccionController.text,
+                                            'ciudad': _ciudadController.text,
+                                            'barrio': _barrioController.text,
+                                            'telefono': _telefonoController.text,
+                                            'razonsocial': _razonsocialController.text,
+                                            'ruc': _rucController.text,
+                                          });
+                                          messenger.showSnackBar(const SnackBar(content: Text('Datos guardados exitosamente')));
+                                          if (mounted) navigator.pop();
+                                        } catch (e) {
+                                          debugPrint('Error al guardar el perfil: $e');
+                                          messenger.showSnackBar(const SnackBar(content: Text('No se pudieron guardar los datos.')));
+                                        } finally {
+                                          if (mounted) setState(() => _guardando = false);
+                                        }
+                                      } else {
+                                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Inicia sesión para continuar')));
+                                      }
+                                    },
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child:
+                                  _guardando
+                                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                                      : const Text('Actualizar datos', style: TextStyle(color: Colors.white)),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
             ),
           ),

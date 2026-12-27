@@ -58,7 +58,7 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         appBarTheme: const AppBarTheme(iconTheme: IconThemeData(color: Colors.white), backgroundColor: Color.fromARGB(255, 253, 226, 229), elevation: 0.0),
       ),
-      initialRoute: 'HomeScreen', // Pantalla inicial para verificar sesión
+      initialRoute: 'SplashScreen', // Pantalla inicial para verificar sesión
       routes: {
         'SplashScreen': (context) => const SplashScreen(),
         'CartScreenView': (context) => const CartScreenView(),

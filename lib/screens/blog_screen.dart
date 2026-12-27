@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pechugon/screens/blog_detail.dart';
 import 'package:pechugon/services/blog_service.dart';
+import 'package:pechugon/utils/colors.dart';
 import 'package:pechugon/widgets/app_bar.dart';
 import 'package:pechugon/widgets/app_drawer.dart';
 
@@ -43,18 +44,12 @@ class BlogScreenState extends State<BlogScreen> {
       drawer: const NewDrawer(),
       body: Container(
         padding: EdgeInsets.fromLTRB(10, 2, 10, 20),
-        decoration: const BoxDecoration(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-          color: Color.fromARGB(255, 255, 255, 255),
-        ),
+        decoration: const BoxDecoration(borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)), color: Color.fromARGB(255, 255, 255, 255)),
         child: FutureBuilder<List<dynamic>>(
           future: futurePosts,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator());
+              return Center(child: CircularProgressIndicator(color: AppColors.yellow));
             } else if (snapshot.hasError) {
               return Center(child: Text("Error al cargar noticias"));
             } else {
@@ -67,44 +62,19 @@ class BlogScreenState extends State<BlogScreen> {
                         post['_embedded']?['wp:featuredmedia'] != null
                             ? ClipRRect(
                               borderRadius: BorderRadius.circular(6),
-                              child: Image.network(
-                                post['_embedded']['wp:featuredmedia'][0]['source_url'],
-                                width: 60,
-                                height: 60,
-                                fit: BoxFit.cover,
-                              ),
+                              child: Image.network(post['_embedded']['wp:featuredmedia'][0]['source_url'], width: 60, height: 60, fit: BoxFit.cover),
                             )
                             : Icon(Icons.image),
-                    title: Text(
-                      post['title']['rendered'],
-                      style: TextStyle(
-                        overflow: TextOverflow.ellipsis,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    title: Text(post['title']['rendered'], style: TextStyle(overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w600)),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          removeHtmlTags(post['excerpt']['rendered']),
-                          style: TextStyle(
-                            overflow: TextOverflow.ellipsis,
-                            fontSize: 13,
-                          ),
-                        ),
-                        Text(
-                          formatDate(post['date']),
-                          style: TextStyle(fontSize: 11, color: Colors.grey),
-                        ),
+                        Text(removeHtmlTags(post['excerpt']['rendered']), style: TextStyle(overflow: TextOverflow.ellipsis, fontSize: 13)),
+                        Text(formatDate(post['date']), style: TextStyle(fontSize: 11, color: Colors.grey)),
                       ],
                     ),
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => BlogDetailScreen(post: post),
-                        ),
-                      );
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => BlogDetailScreen(post: post)));
                     },
                   );
                 },
