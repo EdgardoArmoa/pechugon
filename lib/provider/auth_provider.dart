@@ -15,11 +15,13 @@ class AuthProvider with ChangeNotifier {
 
   String? _token;
   String? _userName;
+  String? _userEmail;
   int? _userId;
   String? _imagenPerfil;
 
   String? get token => _token;
   String? get userName => _userName;
+  String? get userEmail => _userEmail;
   int? get userId => _userId;
   String? get imagenPerfil => _imagenPerfil;
 
@@ -33,6 +35,7 @@ class AuthProvider with ChangeNotifier {
     try {
       _token = await _secureStorage.read(key: 'jwt_token');
       _userName = await _secureStorage.read(key: 'user_name');
+      _userEmail = await _secureStorage.read(key: 'user_email');
       _userId = int.tryParse(await _secureStorage.read(key: 'user_id') ?? '');
 
       if (_token != null) {
@@ -43,6 +46,9 @@ class AuthProvider with ChangeNotifier {
         final datosPerfil = await PerfilService().obtenerDatosPerfil(_token!);
         _imagenPerfil = datosPerfil["imagen_perfil"];
         _userName = datosPerfil["nombre_usuario"] ?? _userName;
+        _userEmail = datosPerfil["email"] ?? _userEmail;
+        // Se guarda para mostrarlo también sin internet
+        await _secureStorage.write(key: 'user_email', value: _userEmail);
       }
     } catch (e) {
       debugPrint('Error al cargar datos del perfil: $e');
@@ -102,10 +108,12 @@ class AuthProvider with ChangeNotifier {
   Future<void> clearAuthData() async {
     await _secureStorage.delete(key: 'jwt_token');
     await _secureStorage.delete(key: 'user_name');
+    await _secureStorage.delete(key: 'user_email');
     await _secureStorage.delete(key: 'user_id');
     await _secureStorage.delete(key: 'imagen_perfil');
     _token = null;
     _userName = null;
+    _userEmail = null;
     _userId = null;
     _wishlistProducts = null;
     _imagenPerfil = null;

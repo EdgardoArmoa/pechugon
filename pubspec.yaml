@@ -51,15 +51,16 @@ flutter:
 
 flutter_native_splash:
   color: "#f5d829"
+  color_dark: "#33302F"
   image: "assets/logo-light.png"
+  image_dark: "assets/logo-dark.png"
 
   android_12:
-    image: "assets/logo-light.png"
     color: "#f5d829"
-    icon_background_color: "#f5d829"
-
-    image_dark: "assets/logo-dark.png"
     color_dark: "#33302F"
+    image: "assets/logo-light.png"
+    image_dark: "assets/logo-dark.png"
+    icon_background_color: "#f5d829"
     icon_background_color_dark: "#33302F"
 
 flutter_icons:

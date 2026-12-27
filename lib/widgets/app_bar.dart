@@ -1,10 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pechugon/provider/notificaciones_provider.dart';
 import 'package:pechugon/services/woocommerce_service.dart';
-import 'package:pechugon/utils/colors.dart';
-import 'package:provider/provider.dart';
 
-import '../provider/auth_provider.dart';
 import '../screens/product_detail.dart' show ProductDetail;
 
 class NewAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -12,8 +8,6 @@ class NewAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authProvider = Provider.of<AuthProvider>(context);
-
     return AppBar(
       iconTheme: const IconThemeData(color: Color.fromARGB(255, 203, 53, 56)),
       elevation: 0.0,
@@ -37,43 +31,6 @@ class NewAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
         ),
-        authProvider.userName != null
-            ? Padding(
-              padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
-              child: Stack(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: AppColors.red, width: 2)),
-                    child: CircleAvatar(
-                      backgroundColor: const Color.fromARGB(255, 203, 53, 56),
-                      backgroundImage:
-                          (authProvider.imagenPerfil != null && authProvider.imagenPerfil!.isNotEmpty && Uri.tryParse(authProvider.imagenPerfil!)?.hasAbsolutePath == true)
-                              ? NetworkImage(authProvider.imagenPerfil!)
-                              : null,
-                      child:
-                          (authProvider.imagenPerfil == null || authProvider.imagenPerfil!.isEmpty || Uri.tryParse(authProvider.imagenPerfil!)?.hasAbsolutePath == false)
-                              ? Text(authProvider.userName!.substring(0, 2).toUpperCase(), style: const TextStyle(color: Colors.white))
-                              : null,
-                    ),
-                  ),
-                  Positioned(
-                    bottom: -5,
-                    right: 0,
-                    child: Container(
-                      padding: const EdgeInsets.all(5),
-                      decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
-                      child: Consumer<NotificacionesProvider>(
-                        builder: (context, notificacionesProvider, child) {
-                          return Text('${notificacionesProvider.totalNoLeidas}', style: const TextStyle(color: Colors.white, fontSize: 10));
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            )
-            : const SizedBox(width: 0),
       ],
       leading: Builder(
         builder: (context) {

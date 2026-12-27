@@ -191,10 +191,21 @@ class SplashScreenState extends State<SplashScreen> {
     final isChecking = !_initialized || _controller.state.status == SplashStatus.checking;
 
     return Scaffold(
+      backgroundColor: AppColors.yellow,
       body: Center(
         child:
             isChecking
-                ? const CircularProgressIndicator(color: AppColors.yellow)
+                ? SizedBox(
+                  width: 188,
+                  height: 188,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      const SizedBox.expand(child: CircularProgressIndicator(color: AppColors.red, strokeWidth: 3)),
+                      ClipOval(child: Image.asset('assets/splah_screen_light.png', width: 180, height: 180, fit: BoxFit.cover)),
+                    ],
+                  ),
+                )
                 : GestureDetector(
                   onTap: () {
                     _lastSnackbarStatus = null;

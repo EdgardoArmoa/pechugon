@@ -200,7 +200,15 @@ class _ListCategoriaState extends State<ListCategoria> {
                   right: 0,
                   child: _cornerButton(
                     radius: const BorderRadius.only(topLeft: corner, bottomRight: corner),
-                    child: IconButton(onPressed: () => _addToCart(product), icon: const Icon(Icons.shopping_cart_outlined, size: 26)),
+                    child: Consumer<CartProvider>(
+                      builder: (context, cart, _) {
+                        final agregado = cart.estaEnCarrito(product['id']);
+                        return IconButton(
+                          onPressed: () => _addToCart(product),
+                          icon: Icon(agregado ? Icons.shopping_cart : Icons.shopping_cart_outlined, size: 26, color: agregado ? AppColors.red : null),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],

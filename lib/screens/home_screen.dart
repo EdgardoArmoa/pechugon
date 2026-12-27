@@ -6,7 +6,7 @@ import 'package:pechugon/provider/notificaciones_provider.dart';
 import 'package:pechugon/screens/fetch_active_banner.dart';
 import 'package:pechugon/screens/list_featured_products.dart';
 import 'package:pechugon/screens/list_product_all.dart';
-import 'package:pechugon/screens/show_promo_banner.dart' show showPromoBanner;
+import 'package:pechugon/screens/show_promo_banner.dart';
 import 'package:pechugon/services/cart_provider.dart';
 import 'package:pechugon/services/get_products.dart';
 import 'package:pechugon/utils/colors.dart';
@@ -18,7 +18,7 @@ import 'package:pechugon/widgets/featured_product_card.dart';
 import 'package:pechugon/widgets/floating_action_button.dart';
 import 'package:pechugon/widgets/last_product_card.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart' show SharedPreferences;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -66,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
     bool bannerShown = prefs.getBool('bannerShown') ?? false;
 
     if (!bannerShown) {
-      await Future.delayed(const Duration(seconds: 10));
+      await Future.delayed(const Duration(seconds: 20));
 
       String? imagen = await fetchActiveBanner();
       if (imagen != null) {
@@ -169,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         TextButton(
                           onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FeaturedProducts())),
-                          child: Text("Ver más", style: GoogleFonts.quicksand(fontSize: 12, fontWeight: FontWeight.w500)),
+                          child: Text("Ver más", style: GoogleFonts.quicksand(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.gray)),
                         ),
                       ],
                     ),
@@ -187,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(" Novedades", style: GoogleFonts.quicksand(fontSize: 16, fontWeight: FontWeight.w600)),
                         TextButton(
                           onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ListProductAll())),
-                          child: Text("Ver más", style: GoogleFonts.quicksand(fontSize: 12, fontWeight: FontWeight.w500)),
+                          child: Text("Ver más", style: GoogleFonts.quicksand(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.gray)),
                         ),
                       ],
                     ),

@@ -7,6 +7,9 @@ class CartProvider with ChangeNotifier {
 
   List<Map<String, dynamic>> get cartItems => _cartItems;
 
+  // Indica si un producto ya está en el carrito
+  bool estaEnCarrito(dynamic id) => _cartItems.any((item) => item['id'] == id);
+
   void addToCart(Map<String, dynamic> product, int quantity) {
     final existingProductIndex = _cartItems.indexWhere((item) => item['id'] == product['id']);
 

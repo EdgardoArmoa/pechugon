@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pechugon/screens/product_detail.dart';
 import 'package:pechugon/services/cart_provider.dart';
 import 'package:pechugon/services/get_products.dart';
+import 'package:pechugon/utils/colors.dart';
 import 'package:pechugon/widgets/boton_agregar_wishlist.dart';
 import 'package:provider/provider.dart';
 
@@ -113,16 +114,20 @@ class _LastProductCardState extends State<LastProductCard> {
                                   Positioned(
                                     bottom: 0,
                                     right: 0,
-                                    child: IconButton(
-                                      padding: EdgeInsets.zero,
-                                      icon: const Icon(Icons.shopping_cart_outlined),
-                                      onPressed: () {
-                                        Provider.of<CartProvider>(context, listen: false).addToCart(product, selectedQuantity);
-
-                                        // Mostrar el SnackBar después de agregar el producto
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(SnackBar(content: Text("${product['name']} añadido al carrito"), duration: const Duration(seconds: 2)));
+                                    child: Consumer<CartProvider>(
+                                      builder: (context, cart, _) {
+                                        final agregado = cart.estaEnCarrito(product['id']);
+                                        return IconButton(
+                                          padding: EdgeInsets.zero,
+                                          icon: Icon(agregado ? Icons.shopping_cart : Icons.shopping_cart_outlined, color: agregado ? AppColors.red : null),
+                                          onPressed: () {
+                                            cart.addToCart(product, selectedQuantity);
+                                            // Mostrar el SnackBar después de agregar el producto
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(SnackBar(content: Text("${product['name']} añadido al carrito"), duration: const Duration(seconds: 2)));
+                                          },
+                                        );
                                       },
                                     ),
                                   ),

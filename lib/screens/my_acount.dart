@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pechugon/provider/auth_provider.dart';
 import 'package:pechugon/screens/address_screen.dart';
-import 'package:pechugon/screens/my_order.dart';
 import 'package:pechugon/screens/notification_screen.dart';
 import 'package:pechugon/screens/perfil_screen.dart';
 import 'package:pechugon/services/logout_user.dart';
@@ -156,14 +155,6 @@ Widget _widgetBloque2(BuildContext context) {
           physics: const NeverScrollableScrollPhysics(),
           children: [
             ListTile(leading: const Icon(Icons.payment_sharp), title: const Text('Métodos de Pago'), onTap: () {}, trailing: const Icon(Icons.arrow_forward_ios_outlined)),
-            ListTile(
-              leading: const Icon(Icons.list_rounded),
-              title: const Text('Mis Pedidos'),
-              onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const MyOrderScreen()));
-              },
-              trailing: const Icon(Icons.arrow_forward_ios_outlined),
-            ),
           ],
         ),
       ],
